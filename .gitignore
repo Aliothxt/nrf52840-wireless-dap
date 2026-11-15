@@ -1,7 +1,7 @@
 /build/
 /test-build/
 /firmware/*.uf2
-!firmware/uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2
+!firmware/wireless_dap_*.uf2
 !firmware/无线DAPLink_一键Bootloader_瓶颈诊断_AFH_R11.uf2
 !firmware/无线DAPLink_AFH_固定角色与充电识别_R4.uf2
 !firmware/wireless_daplink_afh_v6.0.0.uf2
@@ -16,7 +16,12 @@
 *.d
 *.libsdetect.d
 __pycache__/
+# DSH (DeepSeek Harness) 本地会话/记忆数据，不入库
+.dsh-meow/
+.dsh/
 .DS_Store
 Thumbs.db
 .env
 .env.*
+# 大型参考手册 PDF，不入库（可在线下载）
+docs/nRF52840_PS_*.pdf

@@ -35,10 +35,9 @@
 #define WD_ONE_ROW_RESET_P113_TEST 0
 #endif
 #if WD_ONE_ROW_RESET_P113_TEST
-#define WD_CLK 31U
-#define WD_DIO 29U
-#define WD_RST 13U
-#define WD_RST_PORT NRF_P1
+// Custom board pins are centralized in DAP_pins.h (single place to change).
+// DAP_pins.h defines WD_CLK/WD_DIO/WD_RST/WD_RST_PORT/WD_UART_* /WD_LED_PIN.
+#include "DAP_pins.h"
 #elif WD_ONE_ROW_OUTER_RESET_TEST
 // Keep the frequently used pins contiguous and move optional target reset
 // to the outermost exposed GPIO on the VCC-side row.
@@ -82,7 +81,12 @@ __STATIC_FORCEINLINE void PIN_nRESET_OUT(uint32_t b){WD_RST_PORT->OUTCLR=1UL<<WD
 __STATIC_INLINE void PORT_OFF(void){NRF_P0->PIN_CNF[WD_CLK]=0;NRF_P0->PIN_CNF[WD_DIO]=0;WD_RST_PORT->PIN_CNF[WD_RST]=(3UL<<2);}
 __STATIC_INLINE void PORT_SWD_SETUP(void){
   NRF_P0->OUTSET=(1UL<<WD_CLK)|(1UL<<WD_DIO);
+#ifdef WD_SWD_PIN_CNF
+  // Custom board: high drive H0H1 for sharper edges on capacitive wiring.
+  NRF_P0->PIN_CNF[WD_CLK]=WD_SWD_PIN_CNF;NRF_P0->PIN_CNF[WD_DIO]=WD_SWD_PIN_CNF;
+#else
   NRF_P0->PIN_CNF[WD_CLK]=1;NRF_P0->PIN_CNF[WD_DIO]=1;
+#endif
   // Input connected, weak pull-up. An unconnected NRST must read released,
   // not float low and make Keil wait forever for reset deassertion.
   WD_RST_PORT->PIN_CNF[WD_RST]=(3UL<<2);PIN_nRESET_OUT(1);

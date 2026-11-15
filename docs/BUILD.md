@@ -40,7 +40,7 @@ arduino-cli core install adafruit:nrf52@1.7.0 --additional-urls https://adafruit
 1. 查找并调用 `arduino-cli` 进行交叉编译
 2. 提取编译产物中的 `.hex` 文件
 3. 调用 `uf2conv.py` 将固件封装为适配 Adafruit / nice!nano Bootloader 的 `.uf2` 格式
-4. 输出至 `firmware/uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2`
+4. 输出至 `firmware/wireless_dap_v4.5.0_<构建日期>.uf2`（版本 + 日期命名；可用 `-Version` 参数指定版本号）
 5. 自动运行 `tools/verify_uf2.py` 执行 UF2 扇区边界及 SHA-256 结构自检
 
 ### 自定义编译参数

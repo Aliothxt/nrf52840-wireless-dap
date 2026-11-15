@@ -71,8 +71,8 @@ int main(){
   assert(boardPreference(123,456)==AutoRole);
   mockFicr.DEVICEID[0]=0x8441EBA0;mockFicr.DEVICEID[1]=0xF854BE35;
   wirelessSetup();assert(!hostMode && !localMode);
-  assert(Serial2.rxPin==47 && Serial2.txPin==2);
-  assert(WD_CLK==31 && WD_DIO==29 && WD_RST==13 && WD_RST_PORT==NRF_P1);
+  assert(Serial2.rxPin==12 && Serial2.txPin==7);
+  assert(WD_CLK==6 && WD_DIO==8 && WD_RST==15 && WD_RST_PORT==NRF_P0);
   assert(preferredRole==TargetRole && targetPeerSeen);
   const char cmsisGuid[]="{CDB3B5AD-293B-4663-AA36-1AAE46463776}";
   for(size_t i=0;i<sizeof(cmsisGuid);i++){

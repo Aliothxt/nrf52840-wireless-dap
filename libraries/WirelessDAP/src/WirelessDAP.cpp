@@ -158,15 +158,21 @@ static char serialNumber[17];
 // USB CDC endpoint is used without a device attached to the board's UART pins;
 // otherwise noise on B's unused RX pin can be injected into the USB data stream.
 static void configureUartRxPullup(){
-#if (WD_ONE_ROW_WIRING_TEST || WD_ONE_ROW_OUTER_RESET_TEST || WD_ONE_ROW_RESET_P113_TEST) && defined(NRF_P1) && defined(GPIO_PIN_CNF_PULL_Msk)
-#if WD_ONE_ROW_OUTER_RESET_TEST || WD_ONE_ROW_RESET_P113_TEST
+#if WD_ONE_ROW_RESET_P113_TEST
+  // Custom board: UART RX = P0.12.
+  uint32_t cnf=NRF_P0->PIN_CNF[WD_UART_RX_PIN];
+  cnf&=~GPIO_PIN_CNF_PULL_Msk;
+  cnf|=GPIO_PIN_CNF_PULL_Pullup<<GPIO_PIN_CNF_PULL_Pos;
+  NRF_P0->PIN_CNF[WD_UART_RX_PIN]=cnf;
+#elif (WD_ONE_ROW_WIRING_TEST || WD_ONE_ROW_OUTER_RESET_TEST) && defined(NRF_P1) && defined(GPIO_PIN_CNF_PULL_Msk)
+#if WD_ONE_ROW_OUTER_RESET_TEST
   uint32_t cnf=NRF_P1->PIN_CNF[15]; // Arduino pin 47 = P1.15 (UART RX)
 #else
   uint32_t cnf=NRF_P1->PIN_CNF[13]; // Arduino pin 45 = P1.13 (UART RX)
 #endif
   cnf&=~GPIO_PIN_CNF_PULL_Msk;
   cnf|=GPIO_PIN_CNF_PULL_Pullup<<GPIO_PIN_CNF_PULL_Pos;
-#if WD_ONE_ROW_OUTER_RESET_TEST || WD_ONE_ROW_RESET_P113_TEST
+#if WD_ONE_ROW_OUTER_RESET_TEST
   NRF_P1->PIN_CNF[15]=cnf;
 #else
   NRF_P1->PIN_CNF[13]=cnf;
@@ -477,7 +483,8 @@ static bool detectLocalSwdTarget(){
   PORT_OFF();DAP_Setup();
   return found;
 }
-// P1.13 is open drain: assert low for 20 ms, then release to the target pull-up.
+// Target nRESET (WD_RST, now P0.15) is open drain: assert low for 20 ms,
+// then release to the target pull-up.
 static void pulseTargetHardwareReset() {
   PIN_nRESET_OUT(0);
   delay(20);
@@ -944,7 +951,7 @@ if(ready)uartToPeer.push(b);
   }
   }
 }
-  // Both roles drive P0.06 TX. Submit only when the previous DMA TX is complete.
+  // Both roles drive the UART TX pin. Submit only when the previous DMA TX is complete.
   uint8_t b[64];size_t n=0;
   if(!Serial2.availableForWrite())return;
   while(n<sizeof(b) && uartToLocal.size())b[n++]=uartToLocal.pop();
@@ -1016,17 +1023,15 @@ void wirelessSetup() {
   usbEverMounted=false;
   lastUsbMountedAt=0;
   localMode=false;
-  pinMode(15,OUTPUT);digitalWrite(15,LOW);
-  // GPIO 13 is reserved for board power control by the custom variant.
+  pinMode(LED_BUILTIN,OUTPUT);digitalWrite(LED_BUILTIN,LOW);
   Serial.begin(Baud);
 #if WD_ONE_ROW_WIRING_TEST
   // HardwareSerial::setPins takes Arduino pin indices; this variant maps
   // 45 -> P1.13 (RX), 47 -> P1.15 (TX), adjacent to the SWD pins.
   Serial2.setPins(45,47);
 #elif WD_ONE_ROW_OUTER_RESET_TEST || WD_ONE_ROW_RESET_P113_TEST
-  // Keep SWCLK, SWDIO, UART TX and RX contiguous. P0.09 or P1.13 is the
-  // optional target nRESET, depending on the selected one-row mapping.
-  Serial2.setPins(47,2);
+  // Custom board: UART RX=P0.12, TX=P0.07 (from DAP_pins.h WD_UART_*_PIN).
+  Serial2.setPins(WD_UART_RX_PIN, WD_UART_TX_PIN);
 #endif
   Serial2.begin(Baud);
   configureUartRxPullup();
@@ -1169,7 +1174,7 @@ void wirelessLoop() {
       transport.setRole(true);generation++;
       resetLinkState();seenGeneration=generation;wasConnected=false;
       // Keep queued USB replies. No detach, no dropped host transactions.
-      digitalWrite(15,LOW);taskYIELD();return;
+      digitalWrite(LED_BUILTIN,LOW);taskYIELD();return;
     }
   }
 #endif
@@ -1488,13 +1493,13 @@ if(hostMode){
   bool isBurning = (lastBurnActivityAt != 0) && (uint32_t(ms - lastBurnActivityAt) < 200);
   if(!indicatedReady){
     // 未连接：慢闪（1秒闪一次，120ms 亮脉冲）
-    digitalWrite(15, ((ms % 1000) < 120) ? HIGH : LOW);
+    digitalWrite(LED_BUILTIN, ((ms % 1000) < 120) ? HIGH : LOW);
   } else if(isBurning){
     // Keil 正在烧录下载：快速爆闪（10Hz 爆闪，50ms 亮 / 50ms 灭）
-    digitalWrite(15, ((ms / 50) % 2 == 0) ? HIGH : LOW);
+    digitalWrite(LED_BUILTIN, ((ms / 50) % 2 == 0) ? HIGH : LOW);
   } else {
     // 无线已连接待机：常亮
-    digitalWrite(15, HIGH);
+    digitalWrite(LED_BUILTIN, HIGH);
   }
   static uint32_t lastTelemetryAt = 0;
   if(uint32_t(ms) - lastTelemetryAt >= 250) {

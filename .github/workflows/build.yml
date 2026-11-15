@@ -99,7 +99,8 @@ jobs:
 
       - name: Show artifact and compare SHA256 with reference
         run: |
-          FW="firmware/uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2"
+          FW=$(ls firmware/*.uf2 2>/dev/null | head -1)
+          if [ -z "$FW" ]; then echo "::error::no UF2 produced"; exit 1; fi
           echo "Artifact: $FW"
           ACTUAL=$(sha256sum "$FW" | awk '{print $1}')
           echo "Actual  SHA256: $ACTUAL"

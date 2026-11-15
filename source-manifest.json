@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "snapshot": "v4.4-hardware-reset-smart-cable",
-  "date": "2026-10-30",
+  "snapshot": "v4.5.0-custom-board-pin-remap",
+  "date": "2026-11-01",
   "reference_firmware": {
-    "name": "uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2",
+    "name": "wireless_dap_v4.5.0_YYYYMMDD.uf2",
     "sha256": "0e18352c8134c9156c4e17b8434f618e2a2356773403eb95d4bcfea31bfe3c6a",
     "bytes": 291328,
-    "rebuilt_exact_match": true
+    "rebuilt_exact_match": false,
+    "note": "Naming scheme changed to version+date (built by build.ps1 with -Version, default v4.5.0). v4.5.0 = custom-board pin remap (SWCLK=P0.06, SWDIO=P0.08, UART RX/TX=P0.12/P0.07, nRESET=P0.15, LED=P0.13) + SWD high-drive H0H1. Old-pin firmware removed. Old sha256 refers to the last hardware-validated build with the OLD pin map; refresh name/sha256/bytes after rebuild."
   },
   "upstream_cmsis_dap_commit": "12636590eec66fae2d1bba4518749426ad5a4595",
   "hardware_validation": "hardware_verified_stable",
@@ -21,7 +22,7 @@
     },
     {
       "path": "libraries/WirelessDAP/src/ConfigDisk.cpp",
-      "sha256": "2f97bd990b149170c322c8978220cb6cd7d35d29becf4173b9659a04e28a3083"
+      "sha256": "a1bc5e64748d3381675bb2c2d3864c21a24dedc0737dbea6e40824332cffc835"
     },
     {
       "path": "libraries/WirelessDAP/src/ConfigDisk.h",
@@ -29,11 +30,15 @@
     },
     {
       "path": "libraries/WirelessDAP/src/DAP_config.h",
-      "sha256": "083d26b89a11589867886ee5589df85341aa5668bdf41b2d6183e26b7d3858f0"
+      "sha256": "29a474782e2344c4c8ed64812fc9fcce9b29f7268e6b97362a22f04d56f54ed0"
+    },
+    {
+      "path": "libraries/WirelessDAP/src/DAP_pins.h",
+      "sha256": "0578b24732b0cfe86d562ec58fcdb2cb06be954a6dd8970dfbee905307a6b635"
     },
     {
       "path": "libraries/WirelessDAP/src/DapGuard.h",
-      "sha256": "728c452de56bc203509565905d74deb8c4cd24c50f21d883570fdba4857d62e8"
+      "sha256": "9e721841c9fb1e9af94e78678aa70d2cb1a22d4d47bec65bee2929fc5182185f"
     },
     {
       "path": "libraries/WirelessDAP/src/DapRunKick.h",
@@ -49,11 +54,11 @@
     },
     {
       "path": "libraries/WirelessDAP/src/DaplinkExe.h",
-      "sha256": "dde78e26b5108fdfbbac2ec779ca82a18dbc1a5d9906375c7c70c5d2b76b8ace"
+      "sha256": "4da4d3e8a1197ba38a04968311a49b703a52e1f7686757a89356183faad8da60"
     },
     {
       "path": "libraries/WirelessDAP/src/DaplinkHta.h",
-      "sha256": "3b3bdde3b0ca86e89b53f43f170c6fe45fbf80089551a345f9b6fe843acf7987"
+      "sha256": "cab57de8d09904a89668406f15467a259701b15d7def6044eb09a70734c0b193"
     },
     {
       "path": "libraries/WirelessDAP/src/DownloadSessionReset.h",
@@ -65,11 +70,11 @@
     },
     {
       "path": "libraries/WirelessDAP/src/EsbTransport.cpp",
-      "sha256": "5b5ea13f8d4ca7947a3e49b33295dd8ce2133c45686c955a86b77651796b1f07"
+      "sha256": "8992c110e2db79bbd7450bb1a01e8a1842acfa83eb24c7cb5de8c66a5c7c002a"
     },
     {
       "path": "libraries/WirelessDAP/src/EsbTransport.h",
-      "sha256": "cf71473d9dcb871c4b6ecd8fc22108af6942e02303e62ad98a5f87ac65693dec"
+      "sha256": "d2718c766754b39493c5f874f3643371d4db6392063b64e37420a2cf60d5d2fd"
     },
     {
       "path": "libraries/WirelessDAP/src/HardwareResetRequest.h",
@@ -77,11 +82,11 @@
     },
     {
       "path": "libraries/WirelessDAP/src/PacketStats.h",
-      "sha256": "97529daaee7defbc9611eced01a26918d5893d866e6b6c0c7deebc9aeaa7f9d2"
+      "sha256": "8f6a261595f673e99722588dfa3248a0b34d19e804e4d665f407afbd3e5c4211"
     },
     {
       "path": "libraries/WirelessDAP/src/Protocol.h",
-      "sha256": "3cd6015f49377ddf7abca1fd1fb6e334f80c0b5eef6234fb823bf91030f393d4"
+      "sha256": "c6da414adf3be738bc411f5fc4e17ae9faf3e98a37120a1764f78cedb738a88c"
     },
     {
       "path": "libraries/WirelessDAP/src/RadioPolicy.h",
@@ -93,7 +98,7 @@
     },
     {
       "path": "libraries/WirelessDAP/src/SessionRecovery.h",
-      "sha256": "d925bf850a50f2dee10b34e05d4c53185a0eb61723a4932b401ed3194cdf7ca3"
+      "sha256": "b868f74809a2ea87d1f54db8960a46a21a41cd826504160645a4b24115b752f3"
     },
     {
       "path": "libraries/WirelessDAP/src/SoftReset.h",
@@ -109,19 +114,19 @@
     },
     {
       "path": "libraries/WirelessDAP/src/UsbDapAssembler.h",
-      "sha256": "2a3e9d4d5a17c3bb2f9ce50d87e7867b6da0250444290ef3f361b2e89a3ea663"
+      "sha256": "ed8916495eca3d8e150f32e0b6648514b561a4d10ec224456989d84409fe44e9"
     },
     {
       "path": "libraries/WirelessDAP/src/UsbDapResponse.h",
-      "sha256": "6642057fc584dda72a1a0c0e5f7a36958bfeb084190167ab68930eb6c6bec1bb"
+      "sha256": "f8e2953b3a396552e4fac62934489dbd606e02dd7b4226e07112fb16ba28dfef"
     },
     {
       "path": "libraries/WirelessDAP/src/UsbDapTxState.h",
-      "sha256": "de41c7e08b85c4a418fb3af5c55fa22ada0f5dcba22fa1ec17b52793d9cc086e"
+      "sha256": "349b6bda62a3f0f973334729ae856be1b209692528db30ec68a9b5a79b5cc979"
     },
     {
       "path": "libraries/WirelessDAP/src/WirelessDAP.cpp",
-      "sha256": "feae4ab58f8ce9571b802283b055785d7814f48455e719783100d33d642ce76a"
+      "sha256": "967c4126ef1323367587bca50feab31f01288aa2097d9ed9a8adbe8265c8abe3"
     },
     {
       "path": "libraries/WirelessDAP/src/WirelessDAP.h",
@@ -129,31 +134,31 @@
     },
     {
       "path": "libraries/WirelessDAP/src/arm/DAP.c",
-      "sha256": "ab215e5243eb5d070b3beec4feb10617c960eccb7cce57861979ee42a6912b09"
+      "sha256": "87f72c3e84fec0a4a5cf6970a83cdfa08bd864a3127666e1e371fac3fecc0ad3"
     },
     {
       "path": "libraries/WirelessDAP/src/arm/DAP.h",
-      "sha256": "39ae7e61bf2015f6f2b07fdac4d8ce96ef880d112277aa4148d45f780ad5c4c1"
+      "sha256": "1fa6a1489d199de159a0bd1a814845ac8e1f6e0335d349b883f341f84c1b73c5"
     },
     {
       "path": "libraries/WirelessDAP/src/arm/DAP_vendor.c",
-      "sha256": "c9259fe5417c949fa346b0fedbb318fa0007a2fc7c8b7b10dea938e4165d9407"
+      "sha256": "51973e9551a8decb34afbba39014cf0bffa39cfc02e460292996bf3d8250b810"
     },
     {
       "path": "libraries/WirelessDAP/src/arm/SW_DP.c",
-      "sha256": "3a4823e96338a5ee1fc74cadfbf50b10cb10b232d0853b26a1769d979f22a29e"
+      "sha256": "13f6a1deb70f042d5ea7e4a223f6e204db26b43f0cec5e1521149364695af480"
     },
     {
       "path": "unified_dap/unified_dap.ino",
-      "sha256": "6a6c27d8275657cde184105ad1ebceeac85608ac8b11c713cd44248a6387ed6a"
+      "sha256": "14bce3967f0e1ce2a2ea500a2f69992892357908dc93d2b79f3c31f843b13f21"
     },
     {
       "path": "variant/variant.cpp",
-      "sha256": "b82e89560dc69d2ab55069879042ec5ee5738ef4d160e43107006e47eb43efeb"
+      "sha256": "731d36e42aa8134073f47facc6887de3f8d198a24638d3e99aedebc8e858c005"
     },
     {
       "path": "variant/variant.h",
-      "sha256": "26a3aabf438bdc99313436c5323c73bd3a5da9287066cc0632d715f6dee422d0"
+      "sha256": "fb901a9b1900859697262811ec7f46649367bcac7aff775f5698ac241d59be20"
     }
   ]
 }

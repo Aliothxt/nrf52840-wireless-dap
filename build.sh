@@ -3,22 +3,24 @@
 # then verifies UF2 structure and optionally compares SHA256 to source-manifest.json.
 #
 # Requires: arduino-cli, python3, and Adafruit nRF52 core 1.7.0 installed.
-# Usage: ./build.sh [-p 240] [-r 2] [-c 80] [-f] [-C cli] [-P python] [-K core]
+# Usage: ./build.sh [-p 240] [-r 2] [-c 80] [-f] [-v version] [-C cli] [-P python] [-K core]
 set -euo pipefail
 
 PACKET_BYTES=240
 RADIO_MBPS=2
 CHANNEL=80
+VERSION="${VERSION:-v4.5.0}"
 FAST=0
 CLI="${CLI:-}"
 PYTHON="${PYTHON:-}"
 CORE="${CORE:-$HOME/.arduino15/packages/adafruit/hardware/nrf52/1.7.0}"
 
-while getopts "p:r:c:fC:P:K:" opt; do
+while getopts "p:r:c:v:fC:P:K:" opt; do
   case $opt in
     p) PACKET_BYTES="$OPTARG" ;;
     r) RADIO_MBPS="$OPTARG" ;;
     c) CHANNEL="$OPTARG" ;;
+    v) VERSION="$OPTARG" ;;
     f) FAST=1 ;;
     C) CLI="$OPTARG" ;;
     P) PYTHON="$OPTARG" ;;
@@ -72,7 +74,13 @@ if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   exit 1
 fi
 
-FW_NAME="uart_latency_packet${PACKET_BYTES}_unified_v3_p113_${RADIO_MBPS}m_fast_ch${CHANNEL}_afh_v2.uf2"
+# 版本+日期命名；仅非默认参数构建时附加参数后缀（默认 240B/2M/ch80 时省略）
+BUILD_DATE="$(date +%Y%m%d)"
+PARAM_SUFFIX=""
+if [ "$PACKET_BYTES" -ne 240 ] || [ "$RADIO_MBPS" -ne 2 ] || [ "$CHANNEL" -ne 80 ]; then
+  PARAM_SUFFIX="_p${PACKET_BYTES}_${RADIO_MBPS}m_ch${CHANNEL}"
+fi
+FW_NAME="wireless_dap_${VERSION}${PARAM_SUFFIX}_${BUILD_DATE}.uf2"
 FW="$OUT/$FW_NAME"
 
 "$PYTHON" -W ignore "$CORE/tools/uf2conv/uf2conv.py" "$BUILD/unified_dap.ino.hex" -c -f 0xADA52840 -o "$FW"

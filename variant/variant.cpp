@@ -7,7 +7,7 @@ const uint32_t g_ADigitalPinMap[]={
   32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47
 };
 void initVariant(){
-  // Set latch before enabling output to avoid a low glitch on VCC control.
-  NRF_P0->OUTSET=1UL<<13;NRF_P0->PIN_CNF[13]=1;
-  NRF_P0->OUTCLR=1UL<<15;NRF_P0->PIN_CNF[15]=1;
+  // P0.13 = status LED (output, start low). P0.15 is now target nRESET handled
+  // by DAP_config.h open-drain logic, so it is NOT initialized here.
+  NRF_P0->OUTCLR=1UL<<13;NRF_P0->PIN_CNF[13]=1;
 }

@@ -1,8 +1,8 @@
-# nRF52840 Wireless CMSIS-DAP v2 + CDC UART (v6.0 稳定版)
+# nRF52840 Wireless CMSIS-DAP v2 + CDC UART (v4.5 稳定版)
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Unit Tests](https://img.shields.io/badge/Tests-13%2F13%20PASS-brightgreen.svg)](tests/)
-[![Firmware](https://img.shields.io/badge/UF2-v6.0%20Stable-orange.svg)](firmware/)
+[![Firmware](https://img.shields.io/badge/UF2-v4.5%20Ultra240B-orange.svg)](firmware/)
 
 使用两块 SuperMini / nice!nano 兼容的 **Nordic nRF52840** 开发板，基于 Nordic 2.4 GHz 高速私有射频链路（Nordic ESB / RADIO 2 Mbps）实现的**低延迟无线 CMSIS-DAP v2（SWD 烧录与调试）**和**全双工无线虚拟串口（CDC ACM UART）**。
 
@@ -12,7 +12,7 @@
 
 ---
 
-## 🌟 核心特性与技术亮点 (v4.3)
+## 🌟 核心特性与技术亮点 (v4.5 · 自定义板)
 
 * ⚡ **一键进入 Bootloader (免按键升级)**：内置图形配置工具 `DAPLINK.exe` 新增专属【⚡ 一键进入 Bootloader】按钮；亦可在虚拟磁盘直接向 `CONFIG.TXT` 写入 `BOOTLOADER`。探针自动向寄存器写入 `0x57`（`DFU_MAGIC_UF2_RESET`）并软复位，直接弹出 `NICENANO`/`NRF52BOOT` 固件盘，彻底告别频繁拆外壳双击硬件 RST 按键！
 * 🔬 **实时无线遥测与链路瓶颈诊断**：虚拟 U 盘 `STATUS.TXT` 与图形上位机实时更新端到端时延（E2E RTT）、空口往返耗时（Air RTT）、重发率、CRC 统计与自适应瓶颈诊断，通信状态一目了然。
@@ -33,9 +33,9 @@
 * 🔄 **单固件自由角色 + 数据线/充电线智能识别**：
   - 双板共用一份 UF2 固件，硬件上电自动检测：接目标 MCU 的板自动成为**目标从机（A 端）**；接电脑 USB 且未接目标的板自动成为**电脑主机（B 端）**。
   - **充电线/数据线智能识别**：从机插充电头或充电宝供电（仅供电无 USB 数据枚举）不抢占本地模式，保持无线连接；插电脑且完成 USB 枚举时无缝切换为有线直连调试器，拔掉数据线即秒回无线模式。
-* ⚡ **P1.13 烧录完成强制硬件复位**：
-  - 在 DAP 会话批量写入 Flash 结束并收到 `DAP_Disconnect` 时，目标端自动向 `P1.13` 输出 20ms 开漏硬件复位低脉冲后释放。
-  - 完美解决 Keil 未勾选 `Reset and Run` 或部分 MCU 需要物理硬件复位线的场景；若不接 `P1.13`，依然保留原有 4 线 SWD 软件复位机制，双向完全兼容。
+* ⚡ **P0.15 烧录完成强制硬件复位**：
+  - 在 DAP 会话批量写入 Flash 结束并收到 `DAP_Disconnect` 时，目标端自动向 `P0.15` 输出 20ms 开漏硬件复位低脉冲后释放。
+  - 完美解决 Keil 未勾选 `Reset and Run` 或部分 MCU 需要物理硬件复位线的场景；若不接 `P0.15`，依然保留原有 4 线 SWD 软件复位机制，双向完全兼容。
 * 📟 **低延迟全双工无线串口 (CDC UART)**：
   默认 `115200 8N1`，支持 `1200` ~ `1000000` 常用波特率及 `8N1/8N2/8E1/8E2` 参数同步，支持 1 ms 短帧合包与智能重传。
 
@@ -49,12 +49,12 @@
 
 | nRF52840 引脚 | 目标 MCU 引脚 | 功能说明 |
 |:---|:---|:---|
-| **`P0.31`** | **`SWCLK`** | SWD 硬件时钟输出（内部限幅 4 MHz） |
-| **`P0.29`** | **`SWDIO`** | SWD 双向数据线 |
+| **`P0.06`** | **`SWCLK`** | SWD 硬件时钟输出（内部限幅 4 MHz） |
+| **`P0.08`** | **`SWDIO`** | SWD 双向数据线 |
 | **`GND`** | **`GND`** | **必须共地** |
-| **`P0.02`** | **`UART RX`** | 探针 TX -> 接目标板 RX（需要串口时连接） |
-| **`P1.15`** | **`UART TX`** | 探针 RX <- 接目标板 TX（需要串口时连接） |
-| **`P1.13`** | **`nRESET`** | 目标硬件开漏复位（可选；连接后在烧录完成自动拉低 20ms 硬件复位；不接走 SWD 软件复位） |
+| **`P0.12`** | **`UART RX`** | 探针 RX <- 接目标板 TX（需要串口时连接） |
+| **`P0.07`** | **`UART TX`** | 探针 TX -> 接目标板 RX（需要串口时连接） |
+| **`P0.15`** | **`nRESET`** | 目标硬件开漏复位（可选；连接后在烧录完成自动拉低 20ms 硬件复位；不接走 SWD 软件复位） |
 
 > **⚠️ 接线与供电避坑指南**：
 > 1. **供电电平**：所有 GPIO 为 **3.3V 电平**，严禁直连 5V 单片机引脚。
@@ -67,8 +67,8 @@
 
 本项目已提供硬件实测验证的最新稳定版 UF2 固件在 [`firmware/`](firmware/) 目录中：
 
-* **固件文件**：[`firmware/uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2`](firmware/uart_latency_packet240_unified_v3_p113_2m_fast_ch80_afh_v2.uf2)
-* **SHA-256**：`0E18352C8134C9156C4E17B8434F618E2A2356773403EB95D4BCFEA31BFE3C6A`
+* **固件文件**：`firmware/wireless_dap_v4.5.0_<构建日期>.uf2`（由 `build.ps1` 生成，命名 = 版本 + 日期，如 `wireless_dap_v4.5.0_20261102.uf2`）
+* **⚠️ 待重建**：v4.5.0 起引脚映射变更为自定义板（SWCLK=P0.06 / SWDIO=P0.08 / UART=P0.12/P0.07 / nRESET=P0.15 / LED=P0.13），旧版固件（v4.4 及之前，旧引脚 P0.31/P0.29/P0.02/P1.15/P1.13）已删除；请运行 `build.ps1` 生成新版后分发，SHA-256 以 `tools/verify_uf2.py` 输出为准。
 
 ### 刷录步骤：
 1. 用 USB 数据线将 nRF52840 开发板连接至电脑。
