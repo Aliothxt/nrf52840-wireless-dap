@@ -20,11 +20,14 @@
 #define WD_DIO          8U            // P0.08 SWDIO
 #define WD_RST          15U           // P0.15 nRESET
 #define WD_RST_PORT     NRF_P0        // nRESET 所在端口
-// SWCLK/SWDIO 引脚配置：输出方向 + 高驱动 H0H1（DRIVE=3，PS v1.11 p370：
-// typ 10mA、15pF 边沿 4ns，vs 标准驱动 typ 2mA/9ns）。改善杜邦线（几十 pF）
-// 容性负载下的边沿质量；P0.06/P0.08 均为全速 GPIO，允许高驱动。
-// 仅 DIR 位(=1)被探测逻辑检查（&1），驱动位不影响既有判断。
-#define WD_SWD_PIN_CNF  (1UL | (3UL<<8))
+// SWCLK/SWDIO 引脚配置：输出方向(DIR=1) + 输入缓冲(INPUT=1) + 高驱动 H0H1(DRIVE=3)。
+//   PIN_CNF 位域 (nRF52840 PS)：bit0=DIR bit1=INPUT bit[3:2]=PULL bit[10:8]=DRIVE。
+//   **INPUT=1 必须置位**：SWDIO 为双向线，读回 ACK/DATA 依赖 NRF_P0->IN 反映真实电平，
+//   而 nRF52 只有在 PIN_CNF.INPUT=1 时 IN 寄存器才跟随引脚。缺 INPUT 会导致 SWDIO 恒读 0，
+//   主机工具能发线复位却读不到 IDCODE，报 "SWD/JTAG Communication Failure"（降时钟也无效）。
+//   高驱动 H0H1（DRIVE=3，PS v1.11 p370：typ 10mA、15pF 边沿 4ns）改善杜邦线容性负载边沿。
+//   探测逻辑仅检查 DIR 位(&1)；INPUT/DRIVE 不影响既有判断。
+#define WD_SWD_PIN_CNF  (1UL | (1UL<<1) | (3UL<<8))   // DIR=1, INPUT=1, PULL=0, DRIVE=3 (0x303)
 
 // ---- 目标 UART（Serial2）----
 // Serial2.setPins 使用 Arduino 引脚号：本 variant 线性映射 ArduinoN = P0.N
