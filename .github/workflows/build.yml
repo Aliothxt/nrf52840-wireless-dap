@@ -99,7 +99,7 @@ jobs:
 
       - name: Show artifact and compare SHA256 with reference
         run: |
-          FW=$(ls firmware/*.uf2 2>/dev/null | head -1)
+          FW=$(ls firmware/wireless_dap_*.uf2 2>/dev/null | head -1)
           if [ -z "$FW" ]; then echo "::error::no UF2 produced"; exit 1; fi
           echo "Artifact: $FW"
           ACTUAL=$(sha256sum "$FW" | awk '{print $1}')
@@ -127,5 +127,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: firmware-uf2
-          path: firmware/*.uf2
+          path: firmware/wireless_dap_*.uf2
           if-no-files-found: error
